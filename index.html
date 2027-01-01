@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#3b0714" />
+  <title>GoldSmart — Jewellery Billing</title>
+  <style>
+    :root {
+      --bg: #14080e;
+      --bg-soft: #1f0c14;
+      --surface: #ffffff;
+      --surface-warm: #fffaf0;
+      --maroon: #4a0e1f;
+      --maroon-deep: #2e0712;
+      --navy: #0f172a;
+      --gold: #d4af37;
+      --gold-dark: #a67c00;
+      --gold-soft: #fef3c7;
+      --gold-border: #e7c96b;
+      --text: #1f2937;
+      --muted: #64748b;
+      --border: #e5e7eb;
+      --green: #059669;
+      --green-soft: #ecfdf5;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Kannada", "Nirmala UI", sans-serif;
+      background: #e5e0d5;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      line-height: 1.4;
+    }
+
+    button, input, select, textarea { font-family: inherit; font-size: inherit; }
+    .hidden { display: none !important; }
+
+    /* App Shell */
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background: #f8f5ef;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 40px rgba(15, 23, 42, 0.18);
+      position: relative;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: linear-gradient(135deg, #2e0712 0%, #581126 60%, #0f172a 100%);
+      color: #ffffff;
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 2px solid var(--gold);
+      box-shadow: 0 4px 16px rgba(46, 7, 18, 0.3);
+    }
+    .brand-row { display: flex; align-items: center; gap: 9px; min-width: 0; cursor: pointer; }
+    .brand-logo {
+      width: 36px; height: 36px; border-radius: 11px; flex-shrink: 0;
+      background: linear-gradient(135deg, #f7df8b, #b8860b);
+      color: #2e0712; display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 16px; border: 1.5px solid #fff3c4;
+    }
+    .brand-text { min-width: 0; }
+    .brand-title { font-size: 16px; font-weight: 800; color: #fde68a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 10px; color: #e2e8f0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .pill-btn {
+      background: rgba(212, 175, 55, 0.2); border: 1px solid rgba(253, 230, 138, 0.55);
+      color: #fef3c7; padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .icon-btn {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(253, 230, 138, 0.45);
+      color: #fef3c7; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .icon-btn:active, .pill-btn:active, .btn:active { transform: scale(0.96); }
+
+    /* Content & Cards */
+    .content { flex: 1; padding: 12px 12px 90px; display: flex; flex-direction: column; gap: 12px; }
+    .card {
+      background: var(--surface); border-radius: var(--radius); padding: 14px;
+      border: 1px solid #e9e1d2; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+    .card-warm { background: var(--surface-warm); border-color: var(--gold-border); }
+    .card-title { font-size: 15px; font-weight: 800; color: var(--maroon-deep); }
+    .card-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    .empty-msg { text-align: center; font-size: 12px; color: var(--muted); padding: 18px 8px; }
+
+    /* Forms */
+    .field { margin-bottom: 9px; }
+    .field label { display: block; font-size: 11px; font-weight: 700; color: #374151; margin-bottom: 4px; }
+    .input, .select {
+      width: 100%; padding: 9px 10px; border-radius: var(--radius-sm);
+      border: 1.5px solid #d6d3d1; background: #ffffff; color: var(--navy); font-size: 14px; outline: none;
+    }
+    .input:focus, .select:focus { border-color: var(--gold-dark); box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.18); }
+    .input-readonly { background: #fef9e7; font-weight: 800; color: var(--maroon-deep); }
+
+    /* Buttons */
+    .btn {
+      width: 100%; padding: 11px 13px; border-radius: 12px; border: none;
+      font-size: 13px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-gold { background: linear-gradient(135deg, #b8860b, #d4af37); color: #1f0c14; box-shadow: 0 4px 12px rgba(184, 134, 11, 0.28); }
+    .btn-maroon { background: linear-gradient(135deg, #4a0e1f, #2e0712); color: #fef3c7; box-shadow: 0 4px 12px rgba(46, 7, 18, 0.25); }
+    .btn-green { background: linear-gradient(135deg, #059669, #10b981); color: #ffffff; }
+    .btn-navy { background: #0f172a; color: #fde68a; }
+    .btn-light { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+    .btn-danger-soft { background: var(--red-soft); color: var(--red); border: 1px solid #fecaca; padding: 6px 10px; border-radius: 9px; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .btn-sm { padding: 7px 10px; font-size: 11px; border-radius: 9px; width: auto; }
+
+    /* Live Rate Ribbon */
+    .rate-ribbon {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      background: linear-gradient(135deg, #2e0712, #0f172a);
+      color: #ffffff; border-radius: 14px; padding: 9px; border: 1px solid var(--gold);
+    }
+    .rate-pill { text-align: center; background: rgba(255,255,255,0.08); border-radius: 9px; padding: 5px 3px; }
+    .rate-pill .k { font-size: 10px; color: #fde68a; font-weight: 800; }
+    .rate-pill .v { font-size: 12px; font-weight: 800; margin-top: 1px; }
+
+    /* Reminder Banner */
+    .reminder-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: #fffbeb; border: 1.5px solid #f59e0b; border-radius: 12px; padding: 9px 10px;
+      margin-bottom: 10px; font-size: 11px; font-weight: 700; color: #78350f;
+    }
+
+    /* Poster Preview */
+    .poster-preview-wrap {
+      background: #1a0b12; border-radius: 14px; padding: 10px; text-align: center;
+      border: 1.5px solid var(--gold); margin: 10px 0;
+    }
+    #ratePosterPreview {
+      width: 100%; max-width: 320px; height: auto; border-radius: 10px; display: block; margin: 0 auto;
+      border: 1px solid rgba(253, 230, 138, 0.35);
+    }
+    .poster-hint { font-size: 11px; color: #fde68a; margin-top: 7px; font-weight: 700; }
+
+    /* Cart & Lists */
+    .cart-item {
+      background: #fffaf0; border: 1.5px solid #ead49b; border-radius: 12px; padding: 9px 10px;
+      margin-top: 7px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+    }
+    .list-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px; border-radius: 12px; background: #faf8f4; border: 1px solid #e7e0d2; margin-top: 7px;
+    }
+    .badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 800; }
+    .badge-gold { background: var(--gold-soft); color: #92400e; }
+    .badge-green { background: var(--green-soft); color: var(--green); }
+    .badge-red { background: var(--red-soft); color: var(--red); }
+
+    /* Summary Box */
+    .summary-box {
+      background: linear-gradient(135deg, #2e0712, #4a0e1f); color: #ffffff;
+      border-radius: 14px; padding: 12px; border: 1px solid var(--gold); margin: 10px 0;
+    }
+    .sb-line { display: flex; justify-content: space-between; font-size: 12px; color: #f3e8c8; margin-bottom: 4px; font-weight: 600; }
+    .sb-line.total { border-top: 1px dashed rgba(253, 230, 138, 0.55); padding-top: 7px; margin-top: 7px; margin-bottom: 0; font-size: 17px; font-weight: 800; color: #fde68a; }
+
+    /* QR 3-slot grid */
+    .qr-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 6px; }
+    .qr-card { background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 6px; text-align: center; display: flex; flex-direction: column; gap: 5px; }
+    .qr-card.saved { border-color: var(--green); background: var(--green-soft); }
+    .qr-thumb {
+      width: 100%; aspect-ratio: 1/1; border-radius: 8px; background: #fff;
+      border: 1px dashed #cbd5e1; display: flex; align-items: center; justify-content: center;
+      overflow: hidden; font-size: 10px; font-weight: 800; color: var(--muted); cursor: pointer;
+    }
+    .qr-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .qr-mini { flex: 1; border: none; border-radius: 7px; padding: 5px 4px; font-size: 9px; font-weight: 800; cursor: pointer; background: var(--maroon); color: #fef3c7; }
+    .qr-mini.del { background: var(--red-soft); color: var(--red); border: 1px solid #fecaca; }
+
+    /* Stats */
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .stat-card { background: #ffffff; border: 1px solid #e7e0d2; border-radius: 14px; padding: 12px; }
+    .stat-label { font-size: 10px; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+    .stat-val { font-size: 20px; font-weight: 800; color: var(--maroon-deep); margin-top: 3px; }
+
+    /* Footer Brand */
+    .footer-sign { text-align: center; font-size: 11px; font-weight: 700; color: #94a3b8; padding: 8px 0 4px; }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 480px; background: #ffffff;
+      border-top: 1.5px solid #e7c96b;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+      z-index: 45; box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+    }
+    .nav-btn {
+      border: none; background: transparent; color: #64748b;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      padding: 6px 2px; border-radius: 10px; font-size: 10px; font-weight: 800; cursor: pointer;
+    }
+    .nav-btn.active { color: var(--maroon-deep); background: var(--gold-soft); }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 120; background: rgba(15, 23, 42, 0.68);
+      display: flex; align-items: center; justify-content: center; padding: 12px;
+    }
+    .modal-card {
+      width: 100%; max-width: 430px; max-height: 90vh; overflow-y: auto;
+      background: #ffffff; border-radius: 20px; padding: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .modal-close { width: 30px; height: 30px; border-radius: 50%; border: none; background: #f1f5f9; color: #334155; font-size: 17px; font-weight: 800; cursor: pointer; }
+
+    /* Toast */
+    #toast {
+      position: fixed; bottom: 82px; left: 50%; transform: translateX(-50%);
+      z-index: 250; background: #0f172a; color: #fde68a; padding: 9px 16px;
+      border-radius: 999px; font-size: 12px; font-weight: 800;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.28); max-width: 90vw; text-align: center;
+    }
+    #toast.error { background: var(--red); color: #fff; }
+
+    /* Thermal Print Preview */
+    .receipt-box {
+      background: #ffffff; border: 1.5px dashed #64748b; border-radius: 12px; padding: 12px;
+      font-family: "Courier New", Courier, monospace; color: #000; font-size: 11px; line-height: 1.35;
+      max-height: 55vh; overflow-y: auto; margin-bottom: 10px;
+    }
+    #print-area { display: none; }
+    @media print {
+      body { background: #fff !important; display: block !important; margin: 0 !important; padding: 0 !important; }
+      .app-shell, .modal-backdrop, #toast, #splashScreen { display: none !important; }
+      #print-area {
+        display: block !important; width: 100% !important; max-width: 80mm !important;
+        margin: 0 auto !important; padding: 4mm !important; background: #fff !important;
+        color: #000 !important; font-family: "Courier New", Courier, monospace !important;
+        font-size: 11px !important; line-height: 1.35 !important;
+      }
+    }
+
+    /* ================= SPLASH SCREEN ================= */
+    #splashScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: radial-gradient(circle at center, #2b0d14 0%, #19080c 58%, #0f0709 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      opacity: 1;
+      transition: opacity 0.5s ease;
+    }
+    #splashScreen.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .splash-logo-wrap {
+      width: 108px;
+      height: 108px;
+      margin-bottom: 18px;
+      filter: drop-shadow(0 10px 28px rgba(212, 175, 55, 0.35));
+      animation: splashFloat 2.4s ease-in-out infinite;
+    }
+    @keyframes splashFloat {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-6px) scale(1.03); }
+    }
+    .splash-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      background: linear-gradient(135deg, #f6d365 0%, #d4af37 50%, #aa7c11 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 0;
+    }
+    .splash-sub {
+      font-size: 13px;
+      font-weight: 600;
+      color: #fde68a;
+      opacity: 0.88;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-top: 6px;
+    }
+    .splash-shop {
+      font-size: 13px;
+      font-weight: 700;
+      color: #f8fafc;
+      opacity: 0.82;
+      margin-top: 8px;
+      min-height: 18px;
+    }
+    .splash-bar-track {
+      width: min(240px, 72vw);
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      margin-top: 26px;
+      border: 1px solid rgba(212, 175, 55, 0.25);
+    }
+    .splash-bar-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #aa7c11 0%, #d4af37 50%, #f6d365 100%);
+      animation: splashProgress 3s linear forwards;
+    }
+    @keyframes splashProgress {
+      from { width: 0%; }
+      to { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <!-- LUXURY 3-SECOND SPLASH SCREEN -->
+  <div id="splashScreen" aria-label="GoldSmart Loading">
+    <div class="splash-logo-wrap">
+      <svg viewBox="0 0 120 120" width="108" height="108" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GoldSmart Logo">
+        <defs>
+          <linearGradient id="gsGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#f6d365" />
+            <stop offset="50%" stop-color="#d4af37" />
+            <stop offset="100%" stop-color="#aa7c11" />
+          </linearGradient>
+        </defs>
+        <!-- Outer ornamental ring -->
+        <circle cx="60" cy="60" r="52" fill="rgba(212,175,55,0.08)" stroke="url(#gsGoldGrad)" stroke-width="3.5" />
+        <circle cx="60" cy="60" r="44" fill="none" stroke="url(#gsGoldGrad)" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.7" />
+        <!-- Stylized Crown -->
+        <path d="M35 48 L43 32 L54 42 L60 28 L66 42 L77 32 L85 48 Z" fill="url(#gsGoldGrad)" />
+        <!-- Stylized Diamond -->
+        <path d="M40 56 H80 L90 68 L60 94 L30 68 Z" fill="none" stroke="url(#gsGoldGrad)" stroke-width="3.5" stroke-linejoin="round" />
+        <path d="M30 68 H90 M46 56 L52 68 L60 94 L68 68 L74 56" fill="none" stroke="url(#gsGoldGrad)" stroke-width="2" stroke-linejoin="round" opacity="0.9" />
+      </svg>
+    </div>
+    <h1 class="splash-title">GoldSmart</h1>
+    <div class="splash-sub">by S&amp;S Hanchate</div>
+    <div class="splash-shop" id="splashShopName"></div>
+    <div class="splash-bar-track">
+      <div class="splash-bar-fill"></div>
+    </div>
+  </div>
+
+  <div id="print-area"></div>
+
+  <div class="app-shell">
+    <!-- HEADER -->
+    <header class="app-header">
+      <div class="brand-row" onclick="switchTab('rates')">
+        <div class="brand-logo">GS</div>
+        <div class="brand-text">
+          <div class="brand-title" id="header-title">GoldSmart</div>
+          <div class="brand-sub" id="header-sub">by S&amp;S Hanchate</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="pill-btn" id="lang-btn" onclick="toggleLanguage()">ಕನ್ನಡ</button>
+        <button type="button" class="icon-btn" onclick="switchTab('profile')" title="Profile" aria-label="Profile">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- LIVE RATE RIBBON -->
+      <div class="rate-ribbon">
+        <div class="rate-pill"><div class="k">24K /g</div><div class="v" id="rib-24">₹0</div></div>
+        <div class="rate-pill"><div class="k">22K /g</div><div class="v" id="rib-22">₹0</div></div>
+        <div class="rate-pill"><div class="k">18K /g</div><div class="v" id="rib-18">₹0</div></div>
+        <div class="rate-pill"><div class="k" data-i18n="silver_short">Silver</div><div class="v" id="rib-ag">₹0</div></div>
+      </div>
+
+      <!-- TAB 1: RATES & DAILY RATE POSTER -->
+      <section id="view-rates">
+        <div class="card">
+          <div class="card-title" data-i18n="rates_title">Today's Gold &amp; Silver Rates</div>
+          <div class="card-sub" data-i18n="rates_sub">Per gram (₹) — auto-fills across Bill &amp; Rate Poster</div>
+          <div class="grid-2 mt-3">
+            <div class="field">
+              <label data-i18n="r24_lbl">24K Gold (₹ / g)</label>
+              <input id="rate-24" class="input" type="number" min="0" step="0.01" placeholder="e.g. 7800" />
+            </div>
+            <div class="field">
+              <label data-i18n="r22_lbl">22K Gold (₹ / g)</label>
+              <input id="rate-22" class="input" type="number" min="0" step="0.01" placeholder="e.g. 7150" />
+            </div>
+            <div class="field">
+              <label data-i18n="r18_lbl">18K Gold (₹ / g)</label>
+              <input id="rate-18" class="input" type="number" min="0" step="0.01" placeholder="e.g. 5850" />
+            </div>
+            <div class="field">
+              <label data-i18n="rag_lbl">Silver (₹ / g)</label>
+              <input id="rate-ag" class="input" type="number" min="0" step="0.01" placeholder="e.g. 95" />
+            </div>
+          </div>
+          <div class="grid-2 mt-2">
+            <button type="button" class="btn btn-light" onclick="autoCalcPurities()" data-i18n="auto_fill_btn">Auto 22K / 18K</button>
+            <button type="button" class="btn btn-gold" onclick="saveRates()" data-i18n="save_rates">Save Rates</button>
+          </div>
+        </div>
+
+        <div class="card card-warm mt-3">
+          <div class="card-title" data-i18n="poster_title">Daily Gold Rate Poster</div>
+          <div class="card-sub" data-i18n="poster_sub">1080×1350 Portrait PNG for WhatsApp Status</div>
+
+          <div id="poster-reminder" class="reminder-banner mt-2 hidden">
+            <span data-i18n="poster_reminder_txt">Add your Shop Name in Profile to show it on your poster.</span>
+            <button type="button" class="btn btn-gold btn-sm" style="flex-shrink:0;" onclick="switchTab('profile')" data-i18n="open_profile">Open Profile</button>
+          </div>
+
+          <div class="poster-preview-wrap">
+            <img id="ratePosterPreview" alt="Daily Gold Rate Poster Preview" />
+            <div class="poster-hint" data-i18n="poster_hint">Long-press image to save to Gallery</div>
+          </div>
+
+          <div class="grid-2">
+            <button type="button" class="btn btn-maroon" onclick="generateRatePoster(true)" data-i18n="gen_poster">Generate Poster</button>
+            <button type="button" class="btn btn-green" onclick="sharePosterToWhatsApp()" data-i18n="share_wa_img">Share Image to WhatsApp</button>
+          </div>
+          <button type="button" class="btn btn-gold mt-2" onclick="downloadRatePoster()" data-i18n="download_png">Download PNG</button>
+        </div>
+        <div class="footer-sign">GoldSmart • by S&amp;S Hanchate</div>
+      </section>
+
+      <!-- TAB 2: BILL (MULTI-ITEM CART + STONE + HUID + OLD GOLD) -->
+      <section id="view-bill" class="hidden">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div class="card-title" data-i18n="bill_title">New Gold Estimate / Bill</div>
+            <button type="button" class="btn btn-light btn-sm" onclick="resetBill()" data-i18n="clear">Clear</button>
+          </div>
+          <div class="grid-2 mt-2">
+            <div class="field">
+              <label data-i18n="cust_name">Customer Name</label>
+              <input id="b-cust-name" class="input" type="text" placeholder="Optional" />
+            </div>
+            <div class="field">
+              <label data-i18n="cust_phone">Phone (WhatsApp)</label>
+              <input id="b-cust-phone" class="input" type="tel" maxlength="10" placeholder="Optional" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card mt-2">
+          <div class="card-title" data-i18n="add_item_title">Add Ornament / Item</div>
+          <div class="grid-2 mt-2">
+            <div class="field">
+              <label data-i18n="item_name">Item Name</label>
+              <input id="it-name" class="input" type="text" placeholder="e.g. Chain / Ring" />
+            </div>
+            <div class="field">
+              <label data-i18n="purity">Purity</label>
+              <select id="it-purity" class="select">
+                <option value="22K">22K Gold (916)</option>
+                <option value="24K">24K Gold (999)</option>
+                <option value="18K">18K Gold (750)</option>
+                <option value="Silver">Silver</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="field">
+              <label data-i18n="gross_wt">Gross Wt (g)</label>
+              <input id="it-gross" class="input" type="number" min="0" step="0.001" placeholder="10.000" oninput="calcNetWt()" />
+            </div>
+            <div class="field">
+              <label data-i18n="stone_wt">Stone Wt (g)</label>
+              <input id="it-stone-wt" class="input" type="number" min="0" step="0.001" placeholder="0.000" oninput="calcNetWt()" />
+            </div>
+            <div class="field">
+              <label data-i18n="net_wt">Net Wt (g)</label>
+              <input id="it-net" class="input input-readonly" type="number" readonly value="0" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label data-i18n="stone_charge">Stone Charge (₹)</label>
+              <input id="it-stone-amt" class="input" type="number" min="0" placeholder="0" />
+            </div>
+            <div class="field">
+              <label data-i18n="huid">HUID (Optional, 6-char)</label>
+              <input id="it-huid" class="input" type="text" maxlength="6" placeholder="AB12CD" style="text-transform:uppercase;" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label data-i18n="va_lbl">Wastage / VA</label>
+              <div style="display:flex; gap:5px;">
+                <input id="it-va" class="input" type="number" min="0" step="0.01" placeholder="10" style="flex:1;" />
+                <select id="it-va-type" class="select" style="width:74px; padding:6px;">
+                  <option value="pct">%</option>
+                  <option value="pg">₹/g</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label data-i18n="mc_lbl">Making Charge</label>
+              <div style="display:flex; gap:5px;">
+                <input id="it-mc" class="input" type="number" min="0" step="0.01" placeholder="0" style="flex:1;" />
+                <select id="it-mc-type" class="select" style="width:74px; padding:6px;">
+                  <option value="flat">₹</option>
+                  <option value="pg">₹/g</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-gold" onclick="addCartItem()" data-i18n="add_to_bill">+ Add Item to Bill</button>
+        </div>
+
+        <div class="card mt-2">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div class="card-title"><span data-i18n="cart_title">Bill Items</span> (<span id="cart-count">0</span>)</div>
+            <div style="display:flex; align-items:center; gap:5px;">
+              <label for="b-gst" style="font-size:11px; font-weight:800; color:var(--maroon-deep);">GST %</label>
+              <input id="b-gst" class="input" type="number" min="0" max="28" step="0.5" value="3" style="width:62px; padding:4px 6px; text-align:center; font-weight:800;" oninput="renderCart()" />
+            </div>
+          </div>
+          <div id="cart-list"></div>
+        </div>
+
+        <div class="card card-warm mt-2">
+          <div class="card-title" data-i18n="old_gold_title">Old Gold Exchange (Optional)</div>
+          <div class="grid-3 mt-2">
+            <div class="field">
+              <label data-i18n="old_wt">Old Wt (g)</label>
+              <input id="old-wt" class="input" type="number" min="0" step="0.001" placeholder="0" oninput="renderCart()" />
+            </div>
+            <div class="field">
+              <label data-i18n="old_ded">Deduction %</label>
+              <input id="old-ded" class="input" type="number" min="0" max="100" step="0.1" placeholder="0" oninput="renderCart()" />
+            </div>
+            <div class="field">
+              <label data-i18n="old_rate">Rate ₹/g</label>
+              <input id="old-rate" class="input" type="number" min="0" step="0.01" placeholder="22K" oninput="renderCart()" />
+            </div>
+          </div>
+        </div>
+
+        <div class="summary-box">
+          <div class="sb-line"><span data-i18n="subtotal">Subtotal</span><span id="sum-sub">₹0</span></div>
+          <div class="sb-line"><span id="sum-gst-lbl">GST (3%)</span><span id="sum-gst">₹0</span></div>
+          <div class="sb-line"><span data-i18n="total_bill">Total Bill</span><span id="sum-total">₹0</span></div>
+          <div class="sb-line" style="color:#a7f3d0;"><span data-i18n="less_old">Less Old Gold Exchange</span><span id="sum-old">-₹0</span></div>
+          <div class="sb-line total"><span data-i18n="net_payable">Net Payable</span><span id="sum-net">₹0</span></div>
+        </div>
+
+        <button type="button" class="btn btn-maroon" onclick="saveEstimate()" data-i18n="save_bill_btn">Save Estimate / Bill</button>
+        <div class="grid-2 mt-2">
+          <button type="button" class="btn btn-navy" onclick="printCurrentBill()" data-i18n="print_slip">Print / Download Slip</button>
+          <button type="button" class="btn btn-green" onclick="shareCurrentWA()" data-i18n="wa_share">WhatsApp Share</button>
+        </div>
+        <div class="footer-sign">Estimate only — not a final tax invoice • by S&amp;S Hanchate</div>
+      </section>
+
+      <!-- TAB 3: KHATA -->
+      <section id="view-khata" class="hidden">
+        <div class="card" style="background:linear-gradient(135deg,#2e0712,#581126); color:#fff; border-color:var(--gold); display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div style="font-size:11px; color:#fde68a; font-weight:700;" data-i18n="khata_pending">Total Balance / Due</div>
+            <div style="font-size:26px; font-weight:800;" id="khata-total-due">₹0</div>
+          </div>
+          <button type="button" class="btn btn-gold btn-sm" onclick="openKhataModal('','','debit')" data-i18n="add_entry">+ Entry</button>
+        </div>
+        <input id="khata-search" class="input mt-2" type="text" placeholder="Search customer..." oninput="renderKhata()" />
+        <div id="khata-list" class="mt-2"></div>
+        <div class="footer-sign">GoldSmart • by S&amp;S Hanchate</div>
+      </section>
+
+      <!-- TAB 4: HISTORY & REPORTS -->
+      <section id="view-reports" class="hidden">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div class="card-title" data-i18n="reports_title">Monthly Reports</div>
+            <select id="rep-month" class="select" style="width:auto; min-width:125px; padding:6px 8px; font-size:12px; font-weight:800;" onchange="renderReports()"></select>
+          </div>
+          <div class="stats-grid mt-3">
+            <div class="stat-card"><div class="stat-label" data-i18n="total_bills">Total Bills</div><div class="stat-val" id="rep-bills">0</div></div>
+            <div class="stat-card"><div class="stat-label" data-i18n="total_wt">Net Gold Wt</div><div class="stat-val" id="rep-wt">0g</div></div>
+            <div class="stat-card"><div class="stat-label" data-i18n="total_sales">Total Sales</div><div class="stat-val" id="rep-sales">₹0</div></div>
+            <div class="stat-card"><div class="stat-label" data-i18n="total_gst">Total GST</div><div class="stat-val" id="rep-gst">₹0</div></div>
+          </div>
+          <div class="list-row mt-2">
+            <span style="font-size:12px; font-weight:700;" data-i18n="total_old_ex">Total Old Gold Exchange</span>
+            <strong style="color:var(--green);" id="rep-old">₹0</strong>
+          </div>
+          <button type="button" class="btn btn-gold mt-2" onclick="exportCSV()" data-i18n="export_csv">Export CSV</button>
+        </div>
+
+        <div class="card mt-3">
+          <div class="card-title" data-i18n="history_title">Saved Estimates / Bills</div>
+          <input id="hist-search" class="input mt-2" type="text" placeholder="Search bill no, customer, phone..." oninput="renderHistory()" />
+          <div id="hist-list" class="mt-2"></div>
+        </div>
+        <div class="footer-sign">GoldSmart • by S&amp;S Hanchate</div>
+      </section>
+
+      <!-- TAB 5: PROFILE (ACCESSED VIA TOP-RIGHT ICON) -->
+      <section id="view-profile" class="hidden">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <div>
+              <div class="card-title" data-i18n="profile_title">Shop Profile</div>
+              <div class="card-sub" data-i18n="profile_sub">Auto-syncs to Poster, Slip &amp; WhatsApp</div>
+            </div>
+            <button type="button" class="btn btn-light btn-sm" onclick="switchTab('rates')" data-i18n="back">Back</button>
+          </div>
+
+          <div class="field"><label data-i18n="shop_name">Shop Name</label><input id="p-shop" class="input" type="text" placeholder="Enter your shop name" /></div>
+          <div class="grid-2">
+            <div class="field"><label data-i18n="owner_name">Owner Name</label><input id="p-owner" class="input" type="text" placeholder="Optional" /></div>
+            <div class="field"><label data-i18n="phone">Phone Number</label><input id="p-phone" class="input" type="tel" maxlength="10" placeholder="Optional" /></div>
+          </div>
+          <div class="field"><label data-i18n="address">Address / City</label><input id="p-address" class="input" type="text" placeholder="Optional" /></div>
+          <div class="grid-2">
+            <div class="field"><label>GSTIN</label><input id="p-gstin" class="input" type="text" placeholder="Optional" /></div>
+            <div class="field"><label>UPI ID</label><input id="p-upi" class="input" type="text" placeholder="name@upi" /></div>
+          </div>
+
+          <div class="field">
+            <label data-i18n="qr_slots">Payment QR Codes (3 Permanent Slots)</label>
+            <div class="qr-grid" id="qr-grid"></div>
+            <input id="qr-file" type="file" accept="image/*" class="hidden" onchange="handleQrFile(event)" />
+          </div>
+
+          <button type="button" class="btn btn-maroon mt-2" onclick="saveProfile()" data-i18n="save_profile">Save Profile</button>
+        </div>
+
+        <div class="card mt-3">
+          <div class="card-title" data-i18n="backup_title">Backup &amp; Restore</div>
+          <div class="card-sub" data-i18n="backup_sub">Save all rates, bills, khata, profile &amp; 3 QRs</div>
+          <div class="grid-2 mt-2">
+            <button type="button" class="btn btn-gold" onclick="exportBackupJSON()" data-i18n="export_json">Export JSON</button>
+            <button type="button" class="btn btn-light" onclick="document.getElementById('json-import').click()" data-i18n="import_json">Import JSON</button>
+          </div>
+          <input id="json-import" type="file" accept=".json,application/json" class="hidden" onchange="importBackupJSON(event)" />
+          <button type="button" class="btn-danger-soft mt-3" style="width:100%; padding:10px;" onclick="openResetModal()" data-i18n="reset_all">Reset All Data</button>
+        </div>
+        <div class="footer-sign">GoldSmart • by S&amp;S Hanchate</div>
+      </section>
+    </main>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="bottom-nav">
+      <button type="button" class="nav-btn active" id="nav-rates" onclick="switchTab('rates')">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></svg>
+        <span data-i18n="nav_rates">Rates</span>
+      </button>
+      <button type="button" class="nav-btn" id="nav-bill" onclick="switchTab('bill')">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16l4-2 4 2 4-2 4 2V8z"/><line x1="8" y1="10" x2="16" y2="10"/></svg>
+        <span data-i18n="nav_bill">Bill</span>
+      </button>
+      <button type="button" class="nav-btn" id="nav-khata" onclick="switchTab('khata')">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span data-i18n="nav_khata">Khata</span>
+      </button>
+      <button type="button" class="nav-btn" id="nav-reports" onclick="switchTab('reports')">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span data-i18n="nav_reports">Reports</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- KHATA MODAL -->
+  <div id="khata-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('khata-modal')">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="card-title">Khata Entry</div>
+        <button type="button" class="modal-close" onclick="closeModal('khata-modal')">&times;</button>
+      </div>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <button type="button" id="km-debit" class="btn btn-maroon btn-sm" style="width:100%;" onclick="setKhataType('debit')">Debit / Due (+)</button>
+        <button type="button" id="km-credit" class="btn btn-light btn-sm" style="width:100%;" onclick="setKhataType('credit')">Payment (-)</button>
+      </div>
+      <div class="field"><label>Customer Name</label><input id="km-name" class="input" type="text" placeholder="Name" /></div>
+      <div class="field"><label>Phone</label><input id="km-phone" class="input" type="tel" maxlength="10" placeholder="10-digit phone" /></div>
+      <div class="field"><label>Amount (₹)</label><input id="km-amount" class="input" type="number" min="1" placeholder="500" /></div>
+      <button type="button" class="btn btn-gold" onclick="saveKhataEntry()">Save Entry</button>
+    </div>
+  </div>
+
+  <!-- PRINT / DOWNLOAD ESTIMATE SLIP MODAL -->
+  <div id="print-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('print-modal')">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <div class="card-title">Estimate Slip</div>
+          <div class="card-sub">58mm / 80mm thermal friendly</div>
+        </div>
+        <button type="button" class="modal-close" onclick="closeModal('print-modal')">&times;</button>
+      </div>
+      <div id="slip-preview" class="receipt-box"></div>
+      <div class="grid-2">
+        <button type="button" class="btn btn-maroon" onclick="triggerDirectPrint()">Print Now</button>
+        <button type="button" class="btn btn-navy" onclick="openSlipNewTab()">Open in New Tab</button>
+      </div>
+      <button type="button" class="btn btn-gold mt-2" onclick="downloadSlipHTML()">Download HTML Slip</button>
+    </div>
+  </div>
+
+  <!-- RESET CONFIRM MODAL (NO browser confirm()) -->
+  <div id="reset-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('reset-modal')">
+    <div class="modal-card" style="text-align:center;">
+      <div class="card-title" style="color:var(--red);">Reset All Data?</div>
+      <p style="font-size:12px; color:var(--muted); margin:8px 0 14px;">This will erase all saved profile details, QR codes, rates, estimates, and khata entries from this device.</p>
+      <div class="grid-2">
+        <button type="button" class="btn btn-light" onclick="closeModal('reset-modal')">Cancel</button>
+        <button type="button" class="btn" style="background:var(--red); color:#fff;" onclick="confirmResetAll()">Yes, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden"></div>
+
+  <script>
+    /* =====================================================================
+       GoldSmart — Zero-Dependency Offline-First Jewellery Billing App
+    ===================================================================== */
+    var STORAGE_KEY = 'goldsmart_v2_data';
+    var memFallback = null;
+
+    function defaultState() {
+      return {
+        lang: 'en',
+        rates: { r24: 0, r22: 0, r18: 0, ag: 0, updatedAt: '' },
+        profile: {
+          shopName: '',
+          ownerName: '',
+          phone: '',
+          address: '',
+          gstin: '',
+          upiId: '',
+          qrs: ['', '', '']
+        },
+        bills: [],
+        khata: []
+      };
+    }
+
+    var state = defaultState();
+    var cart = [];
+    var activeQrSlot = 0;
+    var khataType = 'debit';
+    var activePrintBill = null;
+
+    function loadState() {
+      try {
+        var raw = window.localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          var def = defaultState();
+          state = {
+            lang: parsed.lang === 'kn' ? 'kn' : 'en',
+            rates: Object.assign(def.rates, parsed.rates || {}),
+            profile: Object.assign(def.profile, parsed.profile || {}),
+            bills: Array.isArray(parsed.bills) ? parsed.bills : [],
+            khata: Array.isArray(parsed.khata) ? parsed.khata : []
+          };
+          if (!Array.isArray(state.profile.qrs) || state.profile.qrs.length !== 3) {
+            state.profile.qrs = ['', '', ''];
+          }
+        }
+      } catch (e) {
+        if (memFallback) state = memFallback;
+      }
+    }
+
+    function saveState() {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        memFallback = JSON.parse(JSON.stringify(state));
+      }
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    var toastTimer = null;
+    function showToast(msg, isError) {
+      var el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.className = isError ? 'error' : '';
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { el.classList.add('hidden'); }, 2400);
+    }
+
+    function openModal(id) { var el = document.getElementById(id); if (el) el.classList.remove('hidden'); }
+    function closeModal(id) { var el = document.getElementById(id); if (el) el.classList.add('hidden'); }
+
+    /* Bilingual EN / ಕನ್ನಡ */
+    var I18N = {
+      en: {
+        lang_btn: 'ಕನ್ನಡ', silver_short: 'Silver',
+        rates_title: "Today's Gold & Silver Rates", rates_sub: 'Per gram (₹) — auto-fills across Bill & Rate Poster',
+        r24_lbl: '24K Gold (₹ / g)', r22_lbl: '22K Gold (₹ / g)', r18_lbl: '18K Gold (₹ / g)', rag_lbl: 'Silver (₹ / g)',
+        auto_fill_btn: 'Auto 22K / 18K', save_rates: 'Save Rates',
+        poster_title: 'Daily Gold Rate Poster', poster_sub: '1080×1350 Portrait PNG for WhatsApp Status',
+        poster_reminder_txt: 'Add your Shop Name in Profile to show it on your poster.',
+        open_profile: 'Open Profile', poster_hint: 'Long-press image to save to Gallery',
+        gen_poster: 'Generate Poster', share_wa_img: 'Share Image to WhatsApp', download_png: 'Download PNG',
+        bill_title: 'New Gold Estimate / Bill', clear: 'Clear', cust_name: 'Customer Name', cust_phone: 'Phone (WhatsApp)',
+        add_item_title: 'Add Ornament / Item', item_name: 'Item Name', purity: 'Purity',
+        gross_wt: 'Gross Wt (g)', stone_wt: 'Stone Wt (g)', net_wt: 'Net Wt (g)',
+        stone_charge: 'Stone Charge (₹)', huid: 'HUID (Optional, 6-char)',
+        va_lbl: 'Wastage / VA', mc_lbl: 'Making Charge', add_to_bill: '+ Add Item to Bill',
+        cart_title: 'Bill Items', old_gold_title: 'Old Gold Exchange (Optional)',
+        old_wt: 'Old Wt (g)', old_ded: 'Deduction %', old_rate: 'Rate ₹/g',
+        subtotal: 'Subtotal', total_bill: 'Total Bill', less_old: 'Less Old Gold Exchange',
+        net_payable: 'Net Payable', save_bill_btn: 'Save Estimate / Bill',
+        print_slip: 'Print / Download Slip', wa_share: 'WhatsApp Share',
+        khata_pending: 'Total Balance / Due', add_entry: '+ Entry',
+        reports_title: 'Monthly Reports', total_bills: 'Total Bills', total_wt: 'Net Gold Wt',
+        total_sales: 'Total Sales', total_gst: 'Total GST', total_old_ex: 'Total Old Gold Exchange',
+        export_csv: 'Export CSV', history_title: 'Saved Estimates / Bills',
+        profile_title: 'Shop Profile', profile_sub: 'Auto-syncs to Poster, Slip & WhatsApp', back: 'Back',
+        shop_name: 'Shop Name', owner_name: 'Owner Name', phone: 'Phone Number', address: 'Address / City',
+        qr_slots: 'Payment QR Codes (3 Permanent Slots)', save_profile: 'Save Profile',
+        backup_title: 'Backup & Restore', backup_sub: 'Save all rates, bills, khata, profile & 3 QRs',
+        export_json: 'Export JSON', import_json: 'Import JSON', reset_all: 'Reset All Data',
+        nav_rates: 'Rates', nav_bill: 'Bill', nav_khata: 'Khata', nav_reports: 'Reports'
+      },
+      kn: {
+        lang_btn: 'EN', silver_short: 'ಬೆಳ್ಳಿ',
+        rates_title: 'ಇಂದಿನ ಚಿನ್ನ ಮತ್ತು ಬೆಳ್ಳಿ ದರ', rates_sub: 'ಪ್ರತಿ ಗ್ರಾಂ (₹) — ಬಿಲ್ ಮತ್ತು ಪೋಸ್ಟರ್‌ನಲ್ಲಿ ತಾನಾಗಿಯೇ ಬರುತ್ತದೆ',
+        r24_lbl: '24K ಚಿನ್ನ (₹ / g)', r22_lbl: '22K ಚಿನ್ನ (₹ / g)', r18_lbl: '18K ಚಿನ್ನ (₹ / g)', rag_lbl: 'ಬೆಳ್ಳಿ (₹ / g)',
+        auto_fill_btn: 'ಆಟೋ 22K / 18K', save_rates: 'ದರ ಉಳಿಸಿ',
+        poster_title: 'ಇಂದಿನ ಚಿನ್ನದ ದರ ಪೋಸ್ಟರ್', poster_sub: 'WhatsApp Status ಗೆ 1080×1350 PNG ಇಮೇಜ್',
+        poster_reminder_txt: 'ಪೋಸ್ಟರ್‌ನಲ್ಲಿ ನಿಮ್ಮ ಅಂಗಡಿ ಹೆಸರು ಬರಲು Profile ನಲ್ಲಿ ಸೇರಿಸಿ.',
+        open_profile: 'Profile ತೆರೆಯಿರಿ', poster_hint: 'Gallery ನಲ್ಲಿ ಸೇವ್ ಮಾಡಲು ಇಮೇಜ್ ಮೇಲೆ ಲಾಂಗ್-ಪ್ರೆಸ್ ಮಾಡಿ',
+        gen_poster: 'ಪೋಸ್ಟರ್ ತಯಾರಿಸಿ', share_wa_img: 'WhatsApp ಗೆ ಇಮೇಜ್ ಶೇರ್', download_png: 'Download PNG',
+        bill_title: 'ಹೊಸ ಚಿನ್ನದ ಎಸ್ಟಿಮೇಟ್ / ಬಿಲ್', clear: 'ತೆರವು', cust_name: 'ಗ್ರಾಹಕರ ಹೆಸರು', cust_phone: 'ಫೋನ್ (WhatsApp)',
+        add_item_title: 'ಆಭರಣ / ಐಟಂ ಸೇರಿಸಿ', item_name: 'ವಸ್ತುವಿನ ಹೆಸರು', purity: 'ಶುದ್ಧತೆ (Purity)',
+        gross_wt: 'ಒಟ್ಟು ತೂಕ (g)', stone_wt: 'ಕಲ್ಲು ತೂಕ (g)', net_wt: 'ನಿವ್ವಳ ತೂಕ (g)',
+        stone_charge: 'ಕಲ್ಲು ಬೆಲೆ (₹)', huid: 'HUID (ಐಚ್ಛಿಕ)',
+        va_lbl: 'ವೇಸ್ಟೇಜ್ / VA', mc_lbl: 'ಮೇಕಿಂಗ್ ಚಾರ್ಜ್', add_to_bill: '+ ಬಿಲ್‌ಗೆ ಸೇರಿಸಿ',
+        cart_title: 'ಬಿಲ್ ವಸ್ತುಗಳು', old_gold_title: 'ಹಳೆಯ ಚಿನ್ನದ ಎಕ್ಸ್‌ಚೇಂಜ್',
+        old_wt: 'ಹಳೆಯ ತೂಕ (g)', old_ded: 'ಕಡಿತ %', old_rate: 'ದರ ₹/g',
+        subtotal: 'ಉಪ-ಮೊತ್ತ', total_bill: 'ಒಟ್ಟು ಬಿಲ್', less_old: 'ಹಳೆಯ ಚಿನ್ನ ಕಡಿತ',
+        net_payable: 'ಪಾವತಿಸಬೇಕಾದ ಮೊತ್ತ', save_bill_btn: 'ಎಸ್ಟಿಮೇಟ್ / ಬಿಲ್ ಉಳಿಸಿ',
+        print_slip: 'ಪ್ರಿಂಟ್ / ಡೌನ್‌ಲೋಡ್ ಸ್ಲಿಪ್', wa_share: 'WhatsApp ಶೇರ್',
+        khata_pending: 'ಒಟ್ಟು ಬಾಕಿ ಮೊತ್ತ', add_entry: '+ ಎಂಟ್ರಿ',
+        reports_title: 'ಮಾಸಿಕ ವರದಿಗಳು', total_bills: 'ಒಟ್ಟು ಬಿಲ್‌ಗಳು', total_wt: 'ನಿವ್ವಳ ಚಿನ್ನದ ತೂಕ',
+        total_sales: 'ಒಟ್ಟು ಮಾರಾಟ', total_gst: 'ಒಟ್ಟು GST', total_old_ex: 'ಹಳೆಯ ಚಿನ್ನ ಎಕ್ಸ್‌ಚೇಂಜ್',
+        export_csv: 'Export CSV', history_title: 'ಉಳಿಸಿದ ಬಿಲ್‌ಗಳು',
+        profile_title: 'ಅಂಗಡಿ ಪ್ರೊಫೈಲ್', profile_sub: 'ಪೋಸ್ಟರ್, ಸ್ಲಿಪ್ & WhatsApp ನಲ್ಲಿ ತಾನಾಗಿಯೇ ಬರುತ್ತದೆ', back: 'ಹಿಂದೆ',
+        shop_name: 'ಅಂಗಡಿ ಹೆಸರು', owner_name: 'ಮಾಲೀಕರ ಹೆಸರು', phone: 'ಫೋನ್ ನಂಬರ್', address: 'ವಿಳಾಸ / ಊರು',
+        qr_slots: 'UPI QR ಕೋಡ್‌ಗಳು (3 ಶಾಶ್ವತ ಸ್ಲಾಟ್‌ಗಳು)', save_profile: 'ಪ್ರೊಫೈಲ್ ಉಳಿಸಿ',
+        backup_title: 'ಬ್ಯಾಕಪ್ ಮತ್ತು ರಿಸ್ಟೋರ್', backup_sub: 'ದರ, ಬಿಲ್, ಖಾತಾ, ಪ್ರೊಫೈಲ್ & QR ಸೇವ್ ಮಾಡಿ',
+        export_json: 'Export JSON', import_json: 'Import JSON', reset_all: 'ಎಲ್ಲಾ ಡೇಟಾ ಅಳಿಸಿ',
+        nav_rates: 'ದರ', nav_bill: 'ಬಿಲ್', nav_khata: 'ಖಾತಾ', nav_reports: 'ವರದಿ'
+      }
+    };
+
+    function t(key) { return (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key; }
+    function toggleLanguage() {
+      state.lang = state.lang === 'en' ? 'kn' : 'en';
+      saveState();
+      applyLanguage();
+      generateRatePoster(false);
+    }
+    function applyLanguage() {
+      var nodes = document.querySelectorAll('[data-i18n]');
+      for (var i = 0; i < nodes.length; i++) {
+        nodes[i].textContent = t(nodes[i].getAttribute('data-i18n'));
+      }
+      document.getElementById('lang-btn').textContent = t('lang_btn');
+      updateHeaderBrand();
+    }
+    function updateHeaderBrand() {
+      var shop = (state.profile.shopName || '').trim();
+      document.getElementById('header-title').textContent = shop || 'GoldSmart';
+      document.getElementById('header-sub').textContent = shop ? 'GoldSmart • by S&S Hanchate' : 'by S&S Hanchate';
+    }
+
+    function switchTab(tab) {
+      var tabs = ['rates', 'bill', 'khata', 'reports', 'profile'];
+      for (var i = 0; i < tabs.length; i++) {
+        var v = document.getElementById('view-' + tabs[i]);
+        if (v) v.classList.toggle('hidden', tabs[i] !== tab);
+        var n = document.getElementById('nav-' + tabs[i]);
+        if (n) n.classList.toggle('active', tabs[i] === tab);
+      }
+      if (tab === 'rates') { syncRateInputs(); generateRatePoster(false); }
+      if (tab === 'bill') { renderCart(); }
+      if (tab === 'khata') { renderKhata(); }
+      if (tab === 'reports') { populateReportMonths(); renderReports(); renderHistory(); }
+      if (tab === 'profile') { populateProfile(); }
+      window.scrollTo(0, 0);
+    }
+
+    /* ================= RATES & POSTER ================= */
+    function renderRateRibbon() {
+      document.getElementById('rib-24').textContent = '₹' + Math.round(state.rates.r24 || 0).toLocaleString('en-IN');
+      document.getElementById('rib-22').textContent = '₹' + Math.round(state.rates.r22 || 0).toLocaleString('en-IN');
+      document.getElementById('rib-18').textContent = '₹' + Math.round(state.rates.r18 || 0).toLocaleString('en-IN');
+      document.getElementById('rib-ag').textContent = '₹' + Math.round(state.rates.ag || 0).toLocaleString('en-IN');
+    }
+    function syncRateInputs() {
+      document.getElementById('rate-24').value = state.rates.r24 || '';
+      document.getElementById('rate-22').value = state.rates.r22 || '';
+      document.getElementById('rate-18').value = state.rates.r18 || '';
+      document.getElementById('rate-ag').value = state.rates.ag || '';
+      renderRateRibbon();
+    }
+    function autoCalcPurities() {
+      var r24 = Number(document.getElementById('rate-24').value) || 0;
+      if (r24 <= 0) { showToast('Enter 24K rate first', true); return; }
+      document.getElementById('rate-22').value = Math.round(r24 * 0.916);
+      document.getElementById('rate-18').value = Math.round(r24 * 0.75);
+      showToast('22K & 18K auto-filled');
+    }
+    function saveRates() {
+      state.rates.r24 = Math.max(0, Number(document.getElementById('rate-24').value) || 0);
+      state.rates.r22 = Math.max(0, Number(document.getElementById('rate-22').value) || 0);
+      state.rates.r18 = Math.max(0, Number(document.getElementById('rate-18').value) || 0);
+      state.rates.ag = Math.max(0, Number(document.getElementById('rate-ag').value) || 0);
+      state.rates.updatedAt = new Date().toISOString();
+      saveState();
+      renderRateRibbon();
+      generateRatePoster(false);
+      showToast('Rates Saved!');
+    }
+    function getRateForPurity(p) {
+      if (p === '24K') return Number(state.rates.r24) || 0;
+      if (p === '22K') return Number(state.rates.r22) || 0;
+      if (p === '18K') return Number(state.rates.r18) || 0;
+      return Number(state.rates.ag) || 0;
+    }
+
+    function drawRatePosterCanvas() {
+      var canvas = document.createElement('canvas');
+      canvas.width = 1080;
+      canvas.height = 1350;
+      var ctx = canvas.getContext('2d');
+
+      // Rich maroon-to-navy background
+      var bg = ctx.createLinearGradient(0, 0, 1080, 1350);
+      bg.addColorStop(0, '#2e0712');
+      bg.addColorStop(0.55, '#4a0e1f');
+      bg.addColorStop(1, '#0f172a');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 1080, 1350);
+
+      // Decorative double gold frame
+      ctx.strokeStyle = '#d4af37';
+      ctx.lineWidth = 10;
+      ctx.strokeRect(36, 36, 1008, 1278);
+      ctx.strokeStyle = 'rgba(253, 230, 138, 0.45)';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(58, 58, 964, 1234);
+
+      var shop = (state.profile.shopName || '').trim();
+      var rem = document.getElementById('poster-reminder');
+      if (rem) rem.classList.toggle('hidden', !!shop);
+
+      var heading = shop || (state.lang === 'kn' ? 'ಇಂದಿನ ಚಿನ್ನದ ದರ' : "Today's Gold Rates");
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#fde68a';
+      ctx.font = 'bold 62px Georgia, serif';
+      ctx.fillText(heading.slice(0, 26), 540, 180);
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '600 32px sans-serif';
+      var todayStr = new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
+      ctx.fillText(todayStr, 540, 245);
+
+      ctx.strokeStyle = 'rgba(212, 175, 55, 0.6)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(160, 290); ctx.lineTo(920, 290); ctx.stroke();
+
+      var items = [
+        { label: '24K GOLD (999)', val: state.rates.r24 || 0, color: '#fde68a' },
+        { label: '22K GOLD (916)', val: state.rates.r22 || 0, color: '#fcd34d' },
+        { label: '18K GOLD (750)', val: state.rates.r18 || 0, color: '#fbbf24' },
+        { label: 'SILVER (999)', val: state.rates.ag || 0, color: '#e2e8f0' }
+      ];
+
+      var y = 345;
+      for (var i = 0; i < items.length; i++) {
+        var it = items[i];
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.fillRect(100, y, 880, 165);
+        ctx.strokeStyle = 'rgba(212, 175, 55, 0.65)';
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(100, y, 880, 165);
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = it.color;
+        ctx.font = 'bold 38px sans-serif';
+        ctx.fillText(it.label, 145, y + 72);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '26px sans-serif';
+        ctx.fillText('10g: ₹' + Math.round(it.val * 10).toLocaleString('en-IN'), 145, y + 122);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 58px sans-serif';
+        ctx.fillText('₹' + Math.round(it.val).toLocaleString('en-IN'), 935, y + 96);
+        ctx.fillStyle = '#fde68a';
+        ctx.font = '24px sans-serif';
+        ctx.fillText('per gram', 935, y + 132);
+
+        y += 196;
+      }
+
+      // Footer shop details (only if filled)
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#fef3c7';
+      ctx.font = '600 30px sans-serif';
+      var footY = 1178;
+      if ((state.profile.address || '').trim()) {
+        ctx.fillText(state.profile.address.trim().slice(0, 44), 540, footY);
+        footY += 44;
+      }
+      if ((state.profile.phone || '').trim()) {
+        ctx.fillStyle = '#fde68a';
+        ctx.font = 'bold 32px sans-serif';
+        ctx.fillText('Ph: ' + state.profile.phone.trim(), 540, footY);
+      }
+
+      ctx.fillStyle = 'rgba(253, 230, 138, 0.5)';
+      ctx.font = '22px sans-serif';
+      ctx.fillText('GoldSmart', 540, 1272);
+
+      return canvas;
+    }
+
+    function generateRatePoster(notify) {
+      var canvas = drawRatePosterCanvas();
+      var img = document.getElementById('ratePosterPreview');
+      if (img) img.src = canvas.toDataURL('image/png');
+      if (notify) showToast('Poster generated!');
+      return canvas;
+    }
+
+    function downloadRatePoster() {
+      try {
+        var canvas = generateRatePoster(false);
+        var a = document.createElement('a');
+        a.href = canvas.toDataURL('image/png');
+        a.download = 'GoldSmart-Rate-' + new Date().toISOString().slice(0, 10) + '.png';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast('Poster PNG downloaded!');
+      } catch (e) {
+        showToast('Download failed', true);
+      }
+    }
+
+    function sharePosterToWhatsApp() {
+      try {
+        var canvas = generateRatePoster(false);
+        if (!canvas.toBlob) { downloadRatePoster(); return; }
+        canvas.toBlob(function (blob) {
+          if (!blob) { downloadRatePoster(); return; }
+          var fileName = 'GoldSmart-Rate-' + new Date().toISOString().slice(0, 10) + '.png';
+          var file = new File([blob], fileName, { type: 'image/png' });
+          var shop = (state.profile.shopName || '').trim() || "Today's Gold Rates";
+          if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+            navigator.share({ files: [file], title: shop, text: shop + ' — Gold & Silver Rates' }).catch(function () {});
+          } else {
+            downloadRatePoster();
+            showToast('Saved PNG — share it to WhatsApp from Gallery');
+          }
+        }, 'image/png');
+      } catch (e) {
+        downloadRatePoster();
+      }
+    }
+
+    /* ================= BILL & MULTI-ITEM CART ================= */
+    function calcNetWt() {
+      var g = Math.max(0, Number(document.getElementById('it-gross').value) || 0);
+      var s = Math.max(0, Number(document.getElementById('it-stone-wt').value) || 0);
+      var net = Math.max(0, g - s);
+      document.getElementById('it-net').value = net ? net.toFixed(3) : '0';
+    }
+
+    function addCartItem() {
+      var name = document.getElementById('it-name').value.trim() || 'Ornament';
+      var purity = document.getElementById('it-purity').value;
+      var gross = Math.max(0, Number(document.getElementById('it-gross').value) || 0);
+      var stoneWt = Math.max(0, Number(document.getElementById('it-stone-wt').value) || 0);
+      var netWt = Math.max(0, gross - stoneWt);
+      var stoneAmt = Math.max(0, Number(document.getElementById('it-stone-amt').value) || 0);
+      var huid = (document.getElementById('it-huid').value || '').trim().toUpperCase().slice(0, 6);
+      var va = Math.max(0, Number(document.getElementById('it-va').value) || 0);
+      var vaType = document.getElementById('it-va-type').value;
+      var mc = Math.max(0, Number(document.getElementById('it-mc').value) || 0);
+      var mcType = document.getElementById('it-mc-type').value;
+
+      if (netWt <= 0 && stoneAmt <= 0) { showToast('Enter weight or stone charge', true); return; }
+      var rate = getRateForPurity(purity);
+      var metalAmt = netWt * rate;
+      var vaAmt = vaType === 'pct' ? (metalAmt * va) / 100 : netWt * va;
+      var mcAmt = mcType === 'pg' ? netWt * mc : mc;
+      var total = Math.round((metalAmt + vaAmt + mcAmt + stoneAmt) * 100) / 100;
+
+      cart.push({
+        name: name, purity: purity, rate: rate,
+        grossWt: gross, stoneWt: stoneWt, netWt: netWt,
+        stoneAmt: stoneAmt, huid: huid,
+        va: va, vaType: vaType, vaAmt: Math.round(vaAmt * 100) / 100,
+        mc: mc, mcType: mcType, mcAmt: Math.round(mcAmt * 100) / 100,
+        metalAmt: Math.round(metalAmt * 100) / 100, total: total
+      });
+
+      document.getElementById('it-name').value = '';
+      document.getElementById('it-gross').value = '';
+      document.getElementById('it-stone-wt').value = '';
+      document.getElementById('it-net').value = '0';
+      document.getElementById('it-stone-amt').value = '';
+      document.getElementById('it-huid').value = '';
+      renderCart();
+      showToast('Added: ' + name);
+    }
+
+    function removeCartItem(i) {
+      cart.splice(i, 1);
+      renderCart();
+    }
+
+    function computeBillSummary() {
+      var subtotal = 0, totalNetWt = 0;
+      for (var i = 0; i < cart.length; i++) {
+        subtotal += Number(cart[i].total) || 0;
+        if (cart[i].purity !== 'Silver') totalNetWt += Number(cart[i].netWt) || 0;
+      }
+      var gstRate = Math.max(0, Number(document.getElementById('b-gst').value) || 0);
+      var gstAmt = Math.round((subtotal * gstRate)) / 100;
+      var totalBill = Math.round((subtotal + gstAmt) * 100) / 100;
+
+      var oldWt = Math.max(0, Number(document.getElementById('old-wt').value) || 0);
+      var oldDed = Math.max(0, Math.min(100, Number(document.getElementById('old-ded').value) || 0));
+      var customOldRate = Number(document.getElementById('old-rate').value) || 0;
+      var oldRate = customOldRate > 0 ? customOldRate : (Number(state.rates.r22) || Number(state.rates.r24) || 0);
+      var oldNetWt = oldWt * (1 - oldDed / 100);
+      var oldVal = Math.round(oldNetWt * oldRate * 100) / 100;
+
+      return {
+        subtotal: subtotal, gstRate: gstRate, gstAmt: gstAmt, totalBill: totalBill,
+        oldWt: oldWt, oldDed: oldDed, oldRate: oldRate, oldVal: oldVal,
+        netPayable: Math.max(0, Math.round((totalBill - oldVal) * 100) / 100),
+        totalNetWt: Math.round(totalNetWt * 1000) / 1000
+      };
+    }
+
+    function renderCart() {
+      document.getElementById('cart-count').textContent = cart.length;
+      var listEl = document.getElementById('cart-list');
+      if (!cart.length) {
+        listEl.innerHTML = '<div class="empty-msg">No items added yet.</div>';
+      } else {
+        listEl.innerHTML = cart.map(function (it, i) {
+          return '<div class="cart-item">' +
+            '<div style="min-width:0;">' +
+              '<strong>' + esc(it.name) + '</strong> <span class="badge badge-gold">' + esc(it.purity) + '</span>' +
+              '<div style="font-size:11px; color:#64748b; margin-top:2px;">Net: ' + it.netWt.toFixed(3) + 'g' +
+                (it.stoneWt > 0 ? ' (St: ' + it.stoneWt.toFixed(3) + 'g)' : '') +
+                (it.huid ? ' • HUID: ' + esc(it.huid) : '') +
+                (it.stoneAmt > 0 ? ' • St₹' + it.stoneAmt : '') +
+              '</div>' +
+            '</div>' +
+            '<div style="text-align:right; flex-shrink:0;">' +
+              '<div style="font-weight:800; color:var(--maroon-deep);">₹' + it.total.toLocaleString('en-IN') + '</div>' +
+              '<button type="button" class="btn-danger-soft" style="margin-top:4px; padding:3px 7px;" onclick="removeCartItem(' + i + ')">Remove</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+      var s = computeBillSummary();
+      document.getElementById('sum-sub').textContent = '₹' + s.subtotal.toLocaleString('en-IN');
+      document.getElementById('sum-gst-lbl').textContent = 'GST (' + s.gstRate + '%)';
+      document.getElementById('sum-gst').textContent = '₹' + s.gstAmt.toLocaleString('en-IN');
+      document.getElementById('sum-total').textContent = '₹' + s.totalBill.toLocaleString('en-IN');
+      document.getElementById('sum-old').textContent = '-₹' + s.oldVal.toLocaleString('en-IN');
+      document.getElementById('sum-net').textContent = '₹' + s.netPayable.toLocaleString('en-IN');
+    }
+
+    function resetBill() {
+      cart = [];
+      document.getElementById('b-cust-name').value = '';
+      document.getElementById('b-cust-phone').value = '';
+      document.getElementById('old-wt').value = '';
+      document.getElementById('old-ded').value = '';
+      document.getElementById('old-rate').value = '';
+      document.getElementById('b-gst').value = '3';
+      renderCart();
+    }
+
+    function buildBillObject() {
+      var s = computeBillSummary();
+      return {
+        id: 'b_' + Date.now(),
+        billNo: 'GS-' + (1001 + state.bills.length),
+        date: new Date().toISOString(),
+        customerName: document.getElementById('b-cust-name').value.trim() || 'Walk-in Customer',
+        customerPhone: document.getElementById('b-cust-phone').value.trim(),
+        items: cart.slice(),
+        subtotal: s.subtotal,
+        gstRate: s.gstRate,
+        gstAmt: s.gstAmt,
+        totalBill: s.totalBill,
+        oldWt: s.oldWt,
+        oldDed: s.oldDed,
+        oldVal: s.oldVal,
+        netPayable: s.netPayable,
+        totalNetWt: s.totalNetWt
+      };
+    }
+
+    function saveEstimate() {
+      if (!cart.length) { showToast('Add at least one item', true); return; }
+      var bill = buildBillObject();
+      state.bills.unshift(bill);
+      saveState();
+      showToast('Estimate ' + bill.billNo + ' saved!');
+      openPrintModal(bill);
+    }
+
+    /* Print / Download Estimate Slip */
+    function buildSlipInner(bill) {
+      var p = state.profile;
+      var dt = new Date(bill.date || Date.now()).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      var qr = (p.qrs && (p.qrs[0] || p.qrs[1] || p.qrs[2])) || '';
+      var rows = (bill.items || []).map(function (it) {
+        return '<div style="border-bottom:1px dotted #94a3b8; padding:4px 0;">' +
+          '<div style="display:flex; justify-content:space-between;"><strong>' + esc(it.name) + ' (' + esc(it.purity) + ')</strong><strong>Rs.' + Number(it.total).toFixed(2) + '</strong></div>' +
+          '<div style="font-size:10px;">Net: ' + Number(it.netWt).toFixed(3) + 'g @' + it.rate + '/g' +
+            (it.stoneWt > 0 ? ' | St:' + Number(it.stoneWt).toFixed(3) + 'g' : '') +
+            (it.huid ? ' | HUID:' + esc(it.huid) : '') +
+          '</div>' +
+        '</div>';
+      }).join('');
+
+      return '<div style="text-align:center;">' +
+        '<div style="font-size:15px; font-weight:bold;">' + esc(p.shopName || 'GoldSmart') + '</div>' +
+        (p.address ? '<div>' + esc(p.address) + '</div>' : '') +
+        (p.phone ? '<div>Ph: ' + esc(p.phone) + '</div>' : '') +
+        (p.gstin ? '<div>GSTIN: ' + esc(p.gstin) + '</div>' : '') +
+        '<div style="margin-top:4px;">Bill: ' + esc(bill.billNo) + ' | ' + dt + '</div>' +
+      '</div>' +
+      '<div style="border-top:1px dashed #000; margin:6px 0;"></div>' +
+      '<div>Customer: ' + esc(bill.customerName) + (bill.customerPhone ? ' (' + esc(bill.customerPhone) + ')' : '') + '</div>' +
+      '<div style="border-top:1px dashed #000; margin:6px 0;"></div>' +
+      rows +
+      '<div style="margin-top:6px;">' +
+        '<div style="display:flex; justify-content:space-between;"><span>Subtotal</span><span>Rs.' + Number(bill.subtotal).toFixed(2) + '</span></div>' +
+        '<div style="display:flex; justify-content:space-between;"><span>GST (' + bill.gstRate + '%)</span><span>Rs.' + Number(bill.gstAmt).toFixed(2) + '</span></div>' +
+        '<div style="display:flex; justify-content:space-between;"><span>Total Bill</span><span>Rs.' + Number(bill.totalBill).toFixed(2) + '</span></div>' +
+        (bill.oldVal > 0 ? '<div style="display:flex; justify-content:space-between;"><span>Old Gold (' + bill.oldWt + 'g)</span><span>-Rs.' + Number(bill.oldVal).toFixed(2) + '</span></div>' : '') +
+        '<div style="display:flex; justify-content:space-between; font-size:14px; font-weight:bold; border-top:1px dashed #000; margin-top:4px; padding-top:4px;"><span>NET PAYABLE</span><span>Rs.' + Number(bill.netPayable).toFixed(2) + '</span></div>' +
+      '</div>' +
+      (qr ? '<div style="text-align:center; margin-top:8px;"><img src="' + qr + '" alt="QR" style="width:110px; height:110px; object-fit:contain;" /></div>' : '') +
+      (p.upiId ? '<div style="text-align:center; font-size:10px;">UPI: ' + esc(p.upiId) + '</div>' : '') +
+      '<div style="text-align:center; margin-top:8px; font-size:10px; font-weight:bold;">Estimate only — not a final tax invoice</div>' +
+      '<div style="text-align:center; font-size:9px; margin-top:2px;">GoldSmart • by S&amp;S Hanchate</div>';
+    }
+
+    function openPrintModal(bill) {
+      activePrintBill = bill;
+      var inner = buildSlipInner(bill);
+      document.getElementById('slip-preview').innerHTML = inner;
+      document.getElementById('print-area').innerHTML = inner;
+      openModal('print-modal');
+    }
+    function printCurrentBill() {
+      if (!cart.length) { showToast('Add items first', true); return; }
+      openPrintModal(buildBillObject());
+    }
+    function triggerDirectPrint() {
+      try { window.print(); } catch (e) { showToast('Use Download HTML Slip', true); }
+    }
+    function buildFullSlipHTML(bill) {
+      return '<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(bill.billNo) + '</title>' +
+        '<style>body{font-family:monospace;max-width:80mm;margin:0 auto;padding:10px;font-size:12px;color:#000;}</style></head><body>' +
+        buildSlipInner(bill) + '<script>setTimeout(function(){try{window.print();}catch(e){}},350);<\/script></body></html>';
+    }
+    function openSlipNewTab() {
+      if (!activePrintBill) return;
+      try {
+        var w = window.open('', '_blank');
+        if (w && w.document) { w.document.open(); w.document.write(buildFullSlipHTML(activePrintBill)); w.document.close(); return; }
+      } catch (e) {}
+      downloadSlipHTML();
+    }
+    function downloadSlipHTML() {
+      if (!activePrintBill) return;
+      var blob = new Blob([buildFullSlipHTML(activePrintBill)], { type: 'text/html;charset=utf-8;' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'GoldSmart-' + activePrintBill.billNo + '.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast('Estimate Slip downloaded!');
+    }
+
+    function shareBillWA(bill) {
+      var shop = (state.profile.shopName || '').trim() || 'GoldSmart';
+      var lines = (bill.items || []).map(function (it) {
+        return '• ' + it.name + ' (' + it.purity + ') ' + Number(it.netWt).toFixed(3) + 'g = ₹' + it.total + (it.huid ? ' [HUID:' + it.huid + ']' : '');
+      });
+      var msg = '*' + shop + '*\nBill: ' + bill.billNo + '\n' + lines.join('\n') +
+        '\nGST (' + bill.gstRate + '%): ₹' + bill.gstAmt +
+        (bill.oldVal > 0 ? '\nOld Gold: -₹' + bill.oldVal : '') +
+        '\n*Net Payable: ₹' + bill.netPayable + '*\n_Estimate only — not a final tax invoice_';
+      var ph = String(bill.customerPhone || '').replace(/\D/g, '');
+      window.open('https://wa.me/' + (ph.length === 10 ? '91' + ph : ph) + '?text=' + encodeURIComponent(msg), '_blank');
+    }
+    function shareCurrentWA() {
+      if (!cart.length) { showToast('Add items first', true); return; }
+      shareBillWA(buildBillObject());
+    }
+
+    /* ================= KHATA ================= */
+    function openKhataModal(name, phone, tp) {
+      document.getElementById('km-name').value = name || '';
+      document.getElementById('km-phone').value = phone || '';
+      document.getElementById('km-amount').value = '';
+      setKhataType(tp || 'debit');
+      openModal('khata-modal');
+    }
+    function setKhataType(tp) {
+      khataType = tp;
+      document.getElementById('km-debit').className = tp === 'debit' ? 'btn btn-maroon btn-sm' : 'btn btn-light btn-sm';
+      document.getElementById('km-credit').className = tp === 'credit' ? 'btn btn-green btn-sm' : 'btn btn-light btn-sm';
+    }
+    function saveKhataEntry() {
+      var name = document.getElementById('km-name').value.trim();
+      var phone = document.getElementById('km-phone').value.trim();
+      var amt = Number(document.getElementById('km-amount').value);
+      if (!name || amt <= 0) { showToast('Enter name & amount', true); return; }
+      var delta = khataType === 'debit' ? amt : -amt;
+      var found = false;
+      for (var i = 0; i < state.khata.length; i++) {
+        var c = state.khata[i];
+        if ((phone && c.phone === phone) || c.name.toLowerCase() === name.toLowerCase()) {
+          c.balance = Number(c.balance || 0) + delta;
+          found = true; break;
+        }
+      }
+      if (!found) state.khata.unshift({ name: name, phone: phone, balance: delta });
+      saveState(); renderKhata(); closeModal('khata-modal'); showToast('Khata updated!');
+    }
+    function renderKhata() {
+      var total = 0;
+      for (var i = 0; i < state.khata.length; i++) if (state.khata[i].balance > 0) total += Number(state.khata[i].balance);
+      document.getElementById('khata-total-due').textContent = '₹' + Math.round(total).toLocaleString('en-IN');
+      var q = (document.getElementById('khata-search').value || '').toLowerCase();
+      var html = '';
+      for (var j = 0; j < state.khata.length; j++) {
+        var c = state.khata[j];
+        if (c.name.toLowerCase().indexOf(q) < 0 && (c.phone || '').indexOf(q) < 0) continue;
+        var sn = esc(c.name).replace(/'/g, '&#39;');
+        html += '<div class="card" style="padding:11px; margin-bottom:8px;">' +
+          '<div style="display:flex; justify-content:space-between; align-items:center;">' +
+            '<div><strong>' + esc(c.name) + '</strong><div style="font-size:11px; color:#64748b;">' + esc(c.phone || 'No phone') + '</div></div>' +
+            '<strong style="font-size:17px; color:' + (c.balance > 0 ? '#b45309' : '#059669') + ';">₹' + Math.abs(c.balance).toLocaleString('en-IN') + '</strong>' +
+          '</div>' +
+          '<div class="grid-3 mt-2">' +
+            '<button type="button" class="btn btn-light btn-sm" style="width:100%;" onclick="openKhataModal(\'' + sn + '\',\'' + esc(c.phone || '') + '\',\'credit\')">+ Paid</button>' +
+            '<button type="button" class="btn btn-light btn-sm" style="width:100%;" onclick="openKhataModal(\'' + sn + '\',\'' + esc(c.phone || '') + '\',\'debit\')">+ Due</button>' +
+            '<button type="button" class="btn btn-green btn-sm" style="width:100%;" onclick="sendKhataWA(\'' + sn + '\',\'' + esc(c.phone || '') + '\',' + c.balance + ')">Remind</button>' +
+          '</div></div>';
+      }
+      document.getElementById('khata-list').innerHTML = html || '<div class="empty-msg card">No Khata entries yet.</div>';
+    }
+    function sendKhataWA(name, phone, bal) {
+      var shop = (state.profile.shopName || '').trim() || 'GoldSmart';
+      var msg = 'Hello *' + name + '*,\nPending balance at *' + shop + '* is *₹' + bal + '*.\n' + (state.profile.upiId ? 'UPI: ' + state.profile.upiId + '\n' : '') + 'Thank you!';
+      var ph = String(phone || '').replace(/\D/g, '');
+      window.open('https://wa.me/' + (ph.length === 10 ? '91' + ph : ph) + '?text=' + encodeURIComponent(msg), '_blank');
+    }
+
+    /* ================= REPORTS & HISTORY ================= */
+    function monthKey(iso) { var d = new Date(iso); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
+    function monthLabel(k) {
+      if (k === 'all') return 'All Time';
+      var p = k.split('-');
+      return new Date(Number(p[0]), Number(p[1]) - 1, 1).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
+    }
+    function populateReportMonths() {
+      var sel = document.getElementById('rep-month');
+      var map = {}; map[monthKey(new Date().toISOString())] = true;
+      for (var i = 0; i < state.bills.length; i++) if (state.bills[i].date) map[monthKey(state.bills[i].date)] = true;
+      var keys = Object.keys(map).sort().reverse();
+      sel.innerHTML = keys.map(function (k) { return '<option value="' + k + '">' + monthLabel(k) + '</option>'; }).join('') + '<option value="all">All Time</option>';
+    }
+    function getFilteredBills() {
+      var k = document.getElementById('rep-month').value;
+      return k === 'all' ? state.bills.slice() : state.bills.filter(function (b) { return b.date && monthKey(b.date) === k; });
+    }
+    function renderReports() {
+      var list = getFilteredBills();
+      var wt = 0, sales = 0, gst = 0, old = 0;
+      for (var i = 0; i < list.length; i++) {
+        wt += Number(list[i].totalNetWt || 0);
+        sales += Number(list[i].totalBill || 0);
+        gst += Number(list[i].gstAmt || 0);
+        old += Number(list[i].oldVal || 0);
+      }
+      document.getElementById('rep-bills').textContent = list.length;
+      document.getElementById('rep-wt').textContent = wt.toFixed(2) + 'g';
+      document.getElementById('rep-sales').textContent = '₹' + Math.round(sales).toLocaleString('en-IN');
+      document.getElementById('rep-gst').textContent = '₹' + Math.round(gst).toLocaleString('en-IN');
+      document.getElementById('rep-old').textContent = '₹' + Math.round(old).toLocaleString('en-IN');
+    }
+    function renderHistory() {
+      var q = (document.getElementById('hist-search').value || '').toLowerCase();
+      var html = '';
+      for (var i = 0; i < state.bills.length; i++) {
+        var b = state.bills[i];
+        var hay = (b.billNo + ' ' + b.customerName + ' ' + (b.customerPhone || '')).toLowerCase();
+        if (q && hay.indexOf(q) < 0) continue;
+        html += '<div class="card" style="padding:10px; margin-bottom:8px;">' +
+          '<div style="display:flex; justify-content:space-between; align-items:center;">' +
+            '<div><strong>' + esc(b.customerName) + '</strong><div style="font-size:10px; color:#64748b;">' + esc(b.billNo) + ' • ' + new Date(b.date).toLocaleDateString('en-IN') + '</div></div>' +
+            '<strong style="color:var(--maroon-deep);">₹' + Number(b.netPayable).toLocaleString('en-IN') + '</strong>' +
+          '</div>' +
+          '<div class="grid-3 mt-2">' +
+            '<button type="button" class="btn btn-light btn-sm" style="width:100%;" onclick="openPrintModal(state.bills[' + i + '])">Print</button>' +
+            '<button type="button" class="btn btn-green btn-sm" style="width:100%;" onclick="shareBillWA(state.bills[' + i + '])">WhatsApp</button>' +
+            '<button type="button" class="btn-danger-soft" style="width:100%;" onclick="deleteBill(' + i + ')">Delete</button>' +
+          '</div></div>';
+      }
+      document.getElementById('hist-list').innerHTML = html || '<div class="empty-msg">No saved bills yet.</div>';
+    }
+    function deleteBill(i) {
+      state.bills.splice(i, 1);
+      saveState(); renderReports(); renderHistory(); showToast('Bill deleted');
+    }
+    function exportCSV() {
+      var list = getFilteredBills();
+      if (!list.length) { showToast('No data to export', true); return; }
+      var rows = [['BillNo', 'Date', 'Customer', 'Phone', 'NetGoldWt_g', 'Subtotal', 'GST', 'TotalBill', 'OldGoldVal', 'NetPayable']];
+      for (var i = 0; i < list.length; i++) {
+        var b = list[i];
+        rows.push([b.billNo, b.date, String(b.customerName).replace(/,/g, ' '), b.customerPhone || '', b.totalNetWt || 0, b.subtotal, b.gstAmt, b.totalBill, b.oldVal || 0, b.netPayable]);
+      }
+      var blob = new Blob([rows.map(function (r) { return r.join(','); }).join('\n')], { type: 'text/csv;charset=utf-8;' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'GoldSmart_Report.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast('CSV exported!');
+    }
+
+    /* ================= PROFILE, 3 QR SLOTS & BACKUP ================= */
+    function populateProfile() {
+      var p = state.profile;
+      document.getElementById('p-shop').value = p.shopName || '';
+      document.getElementById('p-owner').value = p.ownerName || '';
+      document.getElementById('p-phone').value = p.phone || '';
+      document.getElementById('p-address').value = p.address || '';
+      document.getElementById('p-gstin').value = p.gstin || '';
+      document.getElementById('p-upi').value = p.upiId || '';
+      renderQrGrid();
+    }
+    function renderQrGrid() {
+      var html = '';
+      for (var i = 0; i < 3; i++) {
+        var has = !!(state.profile.qrs && state.profile.qrs[i]);
+        html += '<div class="qr-card ' + (has ? 'saved' : '') + '">';
+        if (has) {
+          html += '<div class="qr-thumb" onclick="activeQrSlot=' + i + ';document.getElementById(\'qr-file\').click()"><img src="' + state.profile.qrs[i] + '" alt="QR ' + (i + 1) + '"/></div>' +
+            '<div style="font-size:9px;font-weight:800;color:var(--green);">Saved ✓</div>' +
+            '<div style="display:flex;gap:4px;"><button type="button" class="qr-mini" onclick="activeQrSlot=' + i + ';document.getElementById(\'qr-file\').click()">Replace</button>' +
+            '<button type="button" class="qr-mini del" onclick="removeQr(' + i + ')">Remove</button></div>';
+        } else {
+          html += '<div class="qr-thumb" onclick="activeQrSlot=' + i + ';document.getElementById(\'qr-file\').click()">+ QR ' + (i + 1) + '</div>' +
+            '<button type="button" class="qr-mini" onclick="activeQrSlot=' + i + ';document.getElementById(\'qr-file\').click()">Upload</button>';
+        }
+        html += '</div>';
+      }
+      document.getElementById('qr-grid').innerHTML = html;
+    }
+    function removeQr(i) { state.profile.qrs[i] = ''; saveState(); renderQrGrid(); showToast('QR ' + (i + 1) + ' removed'); }
+    function handleQrFile(ev) {
+      var f = ev.target.files[0]; if (!f) return;
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        var img = new Image();
+        img.onload = function () {
+          var max = 500, w = img.width, h = img.height;
+          if (w > h && w > max) { h = Math.round(h * max / w); w = max; }
+          else if (h > max) { w = Math.round(w * max / h); h = max; }
+          var c = document.createElement('canvas'); c.width = w; c.height = h;
+          c.getContext('2d').drawImage(img, 0, 0, w, h);
+          state.profile.qrs[activeQrSlot] = c.toDataURL('image/jpeg', 0.78);
+          saveState(); renderQrGrid(); showToast('QR ' + (activeQrSlot + 1) + ' saved!');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(f); ev.target.value = '';
+    }
+    function saveProfile() {
+      state.profile.shopName = document.getElementById('p-shop').value.trim();
+      state.profile.ownerName = document.getElementById('p-owner').value.trim();
+      state.profile.phone = document.getElementById('p-phone').value.trim();
+      state.profile.address = document.getElementById('p-address').value.trim();
+      state.profile.gstin = document.getElementById('p-gstin').value.trim();
+      state.profile.upiId = document.getElementById('p-upi').value.trim();
+      saveState();
+      updateHeaderBrand();
+      generateRatePoster(false);
+      showToast('Profile saved!');
+    }
+    function exportBackupJSON() {
+      try {
+        var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8;' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'GoldSmart_Backup_' + new Date().toISOString().slice(0, 10) + '.json';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        showToast('JSON Backup exported!');
+      } catch (e) { showToast('Export failed', true); }
+    }
+    function importBackupJSON(ev) {
+      var f = ev.target.files[0]; if (!f) return;
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          var parsed = JSON.parse(e.target.result);
+          var def = defaultState();
+          state = {
+            lang: parsed.lang === 'kn' ? 'kn' : 'en',
+            rates: Object.assign(def.rates, parsed.rates || {}),
+            profile: Object.assign(def.profile, parsed.profile || {}),
+            bills: Array.isArray(parsed.bills) ? parsed.bills : [],
+            khata: Array.isArray(parsed.khata) ? parsed.khata : []
+          };
+          if (!Array.isArray(state.profile.qrs) || state.profile.qrs.length !== 3) state.profile.qrs = ['', '', ''];
+          saveState(); applyLanguage(); syncRateInputs(); populateProfile(); generateRatePoster(false);
+          showToast('Backup restored!');
+        } catch (err) { showToast('Invalid JSON file', true); }
+      };
+      reader.readAsText(f); ev.target.value = '';
+    }
+    function openResetModal() { openModal('reset-modal'); }
+    function confirmResetAll() {
+      state = defaultState();
+      cart = [];
+      try { window.localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      memFallback = null;
+      closeModal('reset-modal');
+      applyLanguage(); syncRateInputs(); populateProfile(); renderCart(); generateRatePoster(false);
+      showToast('All data cleared!');
+    }
+
+    /* Init */
+    function runSplashScreen() {
+      var splash = document.getElementById('splashScreen');
+      if (!splash) return;
+      var shopEl = document.getElementById('splashShopName');
+      var savedShop = (state.profile && state.profile.shopName || '').trim();
+      if (shopEl && savedShop) shopEl.textContent = savedShop;
+
+      setTimeout(function () {
+        splash.classList.add('fade-out');
+        setTimeout(function () {
+          if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
+        }, 520);
+      }, 3000);
+    }
+
+    function init() {
+      try {
+        loadState();
+        applyLanguage();
+        syncRateInputs();
+        generateRatePoster(false);
+        renderCart();
+        runSplashScreen();
+      } catch (e) {}
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
+  </script>
+</body>
+</html>
